@@ -11,9 +11,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncEngine
 
+from lfai_api.auth import router as auth_router
 from lfai_api.config import Settings, get_settings
-from lfai_api.db import build_engine
+from lfai_api.db import build_engine, build_session_factory
 from lfai_api.health import HealthResponse, run_all_health_checks
+from lfai_api.public import router as public_router
+from lfai_api.ratelimit import InMemoryRateLimiter, RateLimiter, RedisRateLimiter
 from lfai_api.telemetry import init_telemetry
 from lfai_schema import CASE_SCHEMA_VERSION, CaseCard
 
@@ -21,6 +24,7 @@ from lfai_schema import CASE_SCHEMA_VERSION, CaseCard
 def create_app(
     settings: Settings | None = None,
     engine: AsyncEngine | None = None,
+    rate_limiter: RateLimiter | None = None,
 ) -> FastAPI:
     resolved_settings = settings or get_settings()
     tracer = init_telemetry(resolved_settings.otel_service_name)
@@ -29,10 +33,17 @@ def create_app(
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         owned_engine = engine or build_engine(resolved_settings.database_url)
         app.state.engine = owned_engine
+        app.state.session_factory = build_session_factory(owned_engine)
         app.state.settings = resolved_settings
+        limiter: RateLimiter = rate_limiter or RedisRateLimiter(
+            resolved_settings.redis_url, fallback=InMemoryRateLimiter()
+        )
+        app.state.rate_limiter = limiter
         try:
             yield
         finally:
+            if isinstance(limiter, RedisRateLimiter):
+                await limiter.aclose()
             if engine is None:
                 await owned_engine.dispose()
 
@@ -46,9 +57,11 @@ def create_app(
         CORSMiddleware,
         allow_origins=resolved_settings.cors_origin_list,
         allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "Accept"],
     )
+    app.include_router(auth_router)
+    app.include_router(public_router)
 
     @app.get("/api/v1/live")
     async def live() -> dict[str, str]:

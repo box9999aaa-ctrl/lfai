@@ -7,10 +7,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 COPY packages/case-schema /app/packages/case-schema
+COPY packages/calculator /app/packages/calculator
 COPY apps/api /app/apps/api
 
 RUN pip install --upgrade pip && \
-    pip install -e /app/packages/case-schema -e /app/apps/api
+    pip install -e /app/packages/case-schema -e /app/packages/calculator -e /app/apps/api
 
 WORKDIR /app/apps/api
 

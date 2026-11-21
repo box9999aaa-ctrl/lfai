@@ -22,7 +22,7 @@ check-schema:
 
 lint:
 	uv run --project apps/api ruff check
-	uv run --project apps/api mypy -p lfai_schema -p lfai_api -p evals.golden_set
+	uv run --project apps/api mypy -p lfai_schema -p lfai_calc -p lfai_api -p evals.golden_set
 	$(PNPM) check:i18n
 	$(PNPM) lint
 	$(PNPM) typecheck
