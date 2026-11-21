@@ -91,6 +91,7 @@ jobs:
         run: |
           printf '{"identities":[{"name":"lfai","credentials":[{"accessKey":"lfai_minio_dev","secretKey":"lfai_minio_dev_secret"}],"actions":["Admin","Read","Write","List","Tagging"]}]}' > /tmp/s3.json
           docker run -d --name s3 -p 9000:9000 -v /tmp/s3.json:/etc/s3.json \
+            -e WEED_S3_SSE_KEK=0b297ac506112c8a39c733ec24d5a27e71f496673cc85643d2de809abcd51035 \
             chrislusf/seaweedfs:latest server -dir=/data -s3 -s3.port=9000 -s3.config=/etc/s3.json
           for i in $(seq 1 60); do
             if curl -s -o /dev/null http://127.0.0.1:9000/; then exit 0; fi

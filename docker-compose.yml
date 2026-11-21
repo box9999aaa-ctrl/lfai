@@ -41,6 +41,8 @@ services:
     environment:
       S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-lfai_minio_dev}
       S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-lfai_minio_dev_secret}
+      # Master key for SSE-S3 (64 hex chars). Dev-only default; never reuse outside local dev.
+      WEED_S3_SSE_KEK: ${S3_SSE_KEK:-0b297ac506112c8a39c733ec24d5a27e71f496673cc85643d2de809abcd51035}
     ports:
       - "9000:9000"
     volumes:
