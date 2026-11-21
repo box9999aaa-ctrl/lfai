@@ -70,14 +70,6 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
-      minio:
-        image: minio/minio:latest
-        env:
-          MINIO_ROOT_USER: lfai_minio_dev
-          MINIO_ROOT_PASSWORD: lfai_minio_dev_secret
-        command: server /data
-        ports:
-          - 9000:9000
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
@@ -93,6 +85,19 @@ jobs:
           uv sync --project apps/api --dev
           pnpm install
           pnpm --filter @lfai/web exec playwright install chromium --with-deps
+      - name: Start MinIO
+        # GitHub service containers cannot pass a command, and MinIO needs "server /data".
+        run: |
+          docker run -d --name minio -p 9000:9000 \
+            -e MINIO_ROOT_USER=lfai_minio_dev \
+            -e MINIO_ROOT_PASSWORD=lfai_minio_dev_secret \
+            minio/minio server /data
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:9000/minio/health/live; then exit 0; fi
+            sleep 1
+          done
+          docker logs minio
+          exit 1
       - name: Initialize S3 bucket and run DB migrations
         env:
           DATABASE_URL_SYNC: postgresql+psycopg://lfai:lfai_dev_password@127.0.0.1:5432/lfai
