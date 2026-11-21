@@ -1,0 +1,44 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Untouched workspace placeholder
+Текстовый документ.txt
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Node / Next.js / Turborepo
+node_modules/
+.pnpm-store/
+.next/
+apps/web/next-env.d.ts
+out/
+dist/
+build/
+.turbo/
+playwright-report/
+test-results/
+blob-report/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*

@@ -1,0 +1,78 @@
+"""FastAPI application entrypoint for Phase 0."""
+
+from __future__ import annotations
+
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from typing import Any
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy.ext.asyncio import AsyncEngine
+
+from lfai_api.config import Settings, get_settings
+from lfai_api.db import build_engine
+from lfai_api.health import HealthResponse, run_all_health_checks
+from lfai_api.telemetry import init_telemetry
+from lfai_schema import CASE_SCHEMA_VERSION, CaseCard
+
+
+def create_app(
+    settings: Settings | None = None,
+    engine: AsyncEngine | None = None,
+) -> FastAPI:
+    resolved_settings = settings or get_settings()
+    tracer = init_telemetry(resolved_settings.otel_service_name)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        owned_engine = engine or build_engine(resolved_settings.database_url)
+        app.state.engine = owned_engine
+        app.state.settings = resolved_settings
+        try:
+            yield
+        finally:
+            if engine is None:
+                await owned_engine.dispose()
+
+    app = FastAPI(
+        title="LFAI API",
+        version="0.1.0",
+        lifespan=lifespan,
+    )
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=resolved_settings.cors_origin_list,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    @app.get("/api/v1/live")
+    async def live() -> dict[str, str]:
+        return {"status": "live", "schema_version": CASE_SCHEMA_VERSION}
+
+    @app.get("/api/v1/health", response_model=HealthResponse)
+    async def health() -> JSONResponse:
+        with tracer.start_as_current_span("health_check"):
+            result = await run_all_health_checks(
+                app.state.settings,
+                app.state.engine,
+                CASE_SCHEMA_VERSION,
+            )
+        status_code = 200 if result.status == "ok" else 503
+        return JSONResponse(status_code=status_code, content=result.model_dump(mode="json"))
+
+    @app.get("/api/v1/schema/case-card")
+    async def case_card_schema() -> dict[str, Any]:
+        return {
+            "schema_version": CASE_SCHEMA_VERSION,
+            "json_schema": CaseCard.model_json_schema(),
+        }
+
+    return app
+
+
+app = create_app()

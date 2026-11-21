@@ -1,0 +1,136 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "phase-*"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python-and-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python dependencies
+        run: uv sync --project apps/api --dev
+      - name: Check CaseCard schema sync
+        run: uv run --project apps/api python packages/case-schema/scripts/export_schema.py --check
+      - name: Run ruff and mypy
+        run: |
+          uv run --project apps/api ruff check
+          uv run --project apps/api mypy -p lfai_schema -p lfai_api -p evals.golden_set
+      - name: Run pytest
+        run: uv run --project apps/api pytest
+
+  web-lint-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "pnpm"
+      - name: Install JS dependencies
+        run: pnpm install --frozen-lockfile || pnpm install
+      - name: Check i18n parity
+        run: pnpm check:i18n
+      - name: Lint, typecheck, and build
+        run: |
+          pnpm lint
+          pnpm typecheck
+          pnpm build
+
+  e2e-and-a11y:
+    runs-on: ubuntu-latest
+    needs: [python-and-contracts, web-lint-and-build]
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: lfai
+          POSTGRES_PASSWORD: lfai_dev_password
+          POSTGRES_DB: lfai
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lfai -d lfai"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      minio:
+        image: minio/minio:latest
+        env:
+          MINIO_ROOT_USER: lfai_minio_dev
+          MINIO_ROOT_PASSWORD: lfai_minio_dev_secret
+        command: server /data
+        ports:
+          - 9000:9000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "pnpm"
+      - name: Install dependencies and Playwright browser
+        run: |
+          uv sync --project apps/api --dev
+          pnpm install
+          pnpm --filter @lfai/web exec playwright install chromium --with-deps
+      - name: Initialize S3 bucket and run DB migrations
+        env:
+          DATABASE_URL_SYNC: postgresql+psycopg://lfai:lfai_dev_password@127.0.0.1:5432/lfai
+          S3_ENDPOINT_URL: http://127.0.0.1:9000
+          S3_ACCESS_KEY_ID: lfai_minio_dev
+          S3_SECRET_ACCESS_KEY: lfai_minio_dev_secret
+          S3_BUCKET_NAME: lfai-cases-dev
+        run: |
+          uv run --project apps/api python -c "import boto3; s3=boto3.client('s3', endpoint_url='http://127.0.0.1:9000', aws_access_key_id='lfai_minio_dev', aws_secret_access_key='lfai_minio_dev_secret'); s3.create_bucket(Bucket='lfai-cases-dev')"
+          cd apps/api && uv run alembic upgrade head
+      - name: Build web app
+        run: pnpm build
+      - name: Run full-stack Playwright + axe-core e2e
+        env:
+          DATABASE_URL: postgresql+asyncpg://lfai:lfai_dev_password@127.0.0.1:5432/lfai
+          DATABASE_URL_SYNC: postgresql+psycopg://lfai:lfai_dev_password@127.0.0.1:5432/lfai
+          REDIS_URL: redis://127.0.0.1:6379/0
+          S3_ENDPOINT_URL: http://127.0.0.1:9000
+          S3_ACCESS_KEY_ID: lfai_minio_dev
+          S3_SECRET_ACCESS_KEY: lfai_minio_dev_secret
+          S3_BUCKET_NAME: lfai-cases-dev
+          API_INTERNAL_URL: http://127.0.0.1:8000
+          REQUIRE_FULL_STACK_HEALTH: "1"
+        run: |
+          uv run --project apps/api uvicorn lfai_api.main:app --host 127.0.0.1 --port 8000 &
+          API_PID=$!
+          pnpm --filter @lfai/web start --port 3000 &
+          WEB_PID=$!
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8000/api/v1/health && curl -sf http://127.0.0.1:3000; then
+              break
+            fi
+            sleep 1
+          done
+          pnpm e2e
+          kill $API_PID $WEB_PID || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report

@@ -1,0 +1,20 @@
+{
+  "name": "@lfai/case-schema",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./generated/case-card.ts",
+      "default": "./generated/case-card.ts"
+    },
+    "./schema.json": "./generated/case-card.schema.json"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "echo \"case-schema lint ok\""
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0"
+  }
+}

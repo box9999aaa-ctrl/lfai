@@ -1,0 +1,36 @@
+{
+  "brand": {
+    "name": "B2B Взыскание",
+    "subtitle": "Сервис сопровождения процедуры досудебного и судебного взыскания для бизнеса в Казахстане"
+  },
+  "header": {
+    "languageLabel": "Язык интерфейса",
+    "themeToggleToDark": "Тёмная тема",
+    "themeToggleToLight": "Светлая тема",
+    "navLandmark": "Основные настройки отображения"
+  },
+  "phase0": {
+    "badge": "Фаза 0 · Каркас системы",
+    "heading": "Состояние контура и контракта",
+    "description": "Подготовка расчётов, претензий и исков под проверкой юриста и согласованием клиента. На текущем этапе подтверждается готовность базовой инфраструктуры.",
+    "refreshAction": "Проверить подключение",
+    "checking": "Проверка...",
+    "schemaVersionLabel": "Версия карточки дела",
+    "overallStatusLabel": "Состояние стека",
+    "checkedAtLabel": "Время проверки",
+    "statusOk": "Готов к работе",
+    "statusDegraded": "Требуется внимание",
+    "statusError": "Нет связи с API",
+    "dependencies": {
+      "api": "Сервер API",
+      "postgres": "PostgreSQL + pgvector",
+      "redis": "Очередь Redis",
+      "s3": "Хранилище S3 (в контуре)"
+    },
+    "serviceUp": "Доступен",
+    "serviceDown": "Недоступен",
+    "latencyMs": "{ms} мс",
+    "sampleAmountLabel": "Эталон формата суммы",
+    "sampleDateLabel": "Эталон формата даты"
+  }
+}

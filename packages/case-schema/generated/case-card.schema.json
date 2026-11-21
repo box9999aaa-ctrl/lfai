@@ -1,0 +1,855 @@
+{
+  "$defs": {
+    "ActorRole": {
+      "description": "Roles permitted to record decisions in case history.",
+      "enum": [
+        "client",
+        "lawyer",
+        "operator",
+        "system"
+      ],
+      "title": "ActorRole",
+      "type": "string"
+    },
+    "CalculatedValue_Annotated_Decimal__FieldInfo_annotation_NoneType__required_True__metadata__00______PydanticGeneralMetadata_decimal_places_2_____": {
+      "additionalProperties": false,
+      "properties": {
+        "formula": {
+          "minLength": 1,
+          "title": "Formula",
+          "type": "string"
+        },
+        "source_refs": {
+          "items": {
+            "$ref": "#/$defs/FieldSource"
+          },
+          "title": "Source Refs",
+          "type": "array"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "value",
+        "formula"
+      ],
+      "title": "CalculatedValue[Annotated[Decimal, FieldInfo(annotation=NoneType, required=True, metadata=[Ge(ge=Decimal('0.00')), _PydanticGeneralMetadata(decimal_places=2)])]]",
+      "type": "object"
+    },
+    "CalculatedValue_int_": {
+      "additionalProperties": false,
+      "properties": {
+        "formula": {
+          "minLength": 1,
+          "title": "Formula",
+          "type": "string"
+        },
+        "source_refs": {
+          "items": {
+            "$ref": "#/$defs/FieldSource"
+          },
+          "title": "Source Refs",
+          "type": "array"
+        },
+        "value": {
+          "title": "Value",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "value",
+        "formula"
+      ],
+      "title": "CalculatedValue[int]",
+      "type": "object"
+    },
+    "CalculationBlock": {
+      "additionalProperties": false,
+      "description": "Deterministic financial and limitation calculations.",
+      "properties": {
+        "calculated_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Calculated At"
+        },
+        "limitation_remaining_days": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CalculatedValue_int_"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "penalty_kzt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CalculatedValue_Annotated_Decimal__FieldInfo_annotation_NoneType__required_True__metadata__00______PydanticGeneralMetadata_decimal_places_2_____"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "principal_kzt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CalculatedValue_Annotated_Decimal__FieldInfo_annotation_NoneType__required_True__metadata__00______PydanticGeneralMetadata_decimal_places_2_____"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "state_duty_kzt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CalculatedValue_Annotated_Decimal__FieldInfo_annotation_NoneType__required_True__metadata__00______PydanticGeneralMetadata_decimal_places_2_____"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "CalculationBlock",
+      "type": "object"
+    },
+    "CaseStatus": {
+      "description": "Internal case workflow states including mandatory human-in-the-loop gates.",
+      "enum": [
+        "intake",
+        "qualifying",
+        "extracting",
+        "calculating",
+        "drafting",
+        "critiquing",
+        "awaiting_lawyer_signature",
+        "awaiting_client_approval",
+        "ready_to_send",
+        "sent",
+        "debtor_replied",
+        "escalated",
+        "closed"
+      ],
+      "title": "CaseStatus",
+      "type": "string"
+    },
+    "ContractBlock": {
+      "additionalProperties": false,
+      "description": "Contract metadata and payment/penalty terms.",
+      "properties": {
+        "contract_date": {
+          "$ref": "#/$defs/ExtractedField_date_"
+        },
+        "number": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        },
+        "payment_due_date": {
+          "$ref": "#/$defs/ExtractedField_date_"
+        },
+        "payment_term": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        },
+        "penalty_clause": {
+          "$ref": "#/$defs/PenaltyClause"
+        },
+        "subject": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        }
+      },
+      "title": "ContractBlock",
+      "type": "object"
+    },
+    "CriticNote": {
+      "additionalProperties": false,
+      "description": "Mismatch or unsupported claim detected by the critic agent.",
+      "properties": {
+        "field_path": {
+          "minLength": 1,
+          "title": "Field Path",
+          "type": "string"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "message": {
+          "minLength": 1,
+          "title": "Message",
+          "type": "string"
+        },
+        "resolved": {
+          "default": false,
+          "title": "Resolved",
+          "type": "boolean"
+        },
+        "severity": {
+          "$ref": "#/$defs/CriticSeverity"
+        }
+      },
+      "required": [
+        "id",
+        "severity",
+        "field_path",
+        "message"
+      ],
+      "title": "CriticNote",
+      "type": "object"
+    },
+    "CriticSeverity": {
+      "description": "Severity of issues flagged by the critic agent.",
+      "enum": [
+        "info",
+        "warning",
+        "blocker"
+      ],
+      "title": "CriticSeverity",
+      "type": "string"
+    },
+    "DebtAcknowledgement": {
+      "additionalProperties": false,
+      "description": "Fact of debt acknowledgement extracted from correspondence or reconciliation.",
+      "properties": {
+        "acknowledged_amount_kzt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExtractedField_Annotated_Decimal__FieldInfo_annotation_NoneType__required_True__metadata__00______PydanticGeneralMetadata_decimal_places_2_____"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "acknowledged_date": {
+          "$ref": "#/$defs/ExtractedField_date_"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "summary": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "DebtAcknowledgement",
+      "type": "object"
+    },
+    "DecisionAction": {
+      "description": "Auditable case decision actions.",
+      "enum": [
+        "submit",
+        "advance",
+        "approve_lawyer_signature",
+        "approve_client",
+        "request_revision",
+        "escalate",
+        "send",
+        "record_reply",
+        "close"
+      ],
+      "title": "DecisionAction",
+      "type": "string"
+    },
+    "DecisionRecord": {
+      "additionalProperties": false,
+      "description": "Immutable entry recording who approved or transitioned a case and when.",
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/DecisionAction"
+        },
+        "actor_id": {
+          "minLength": 1,
+          "title": "Actor Id",
+          "type": "string"
+        },
+        "actor_role": {
+          "$ref": "#/$defs/ActorRole"
+        },
+        "audit_log_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Audit Log Id"
+        },
+        "comment": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Comment"
+        },
+        "decided_at": {
+          "format": "date-time",
+          "title": "Decided At",
+          "type": "string"
+        },
+        "from_status": {
+          "$ref": "#/$defs/CaseStatus"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "to_status": {
+          "$ref": "#/$defs/CaseStatus"
+        }
+      },
+      "required": [
+        "id",
+        "actor_id",
+        "actor_role",
+        "action",
+        "from_status",
+        "to_status",
+        "decided_at"
+      ],
+      "title": "DecisionRecord",
+      "type": "object"
+    },
+    "EscalationNote": {
+      "additionalProperties": false,
+      "description": "Escalation marker raised when an agent is uncertain or a blocker occurs.",
+      "properties": {
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "field_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field Path"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "resolved": {
+          "default": false,
+          "title": "Resolved",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "reason",
+        "created_at"
+      ],
+      "title": "EscalationNote",
+      "type": "object"
+    },
+    "ExtractedField_Annotated_Decimal__FieldInfo_annotation_NoneType__required_True__metadata__00______PydanticGeneralMetadata_decimal_places_2_____": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FieldSource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "value": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "title": "ExtractedField[Annotated[Decimal, FieldInfo(annotation=NoneType, required=True, metadata=[Ge(ge=Decimal('0.00')), _PydanticGeneralMetadata(decimal_places=2)])]]",
+      "type": "object"
+    },
+    "ExtractedField_Annotated_str__FieldInfo_annotation_NoneType__required_True__description__12-digit_Kazakhstan_BIN___metadata___PydanticGeneralMetadata_pattern_____d_12________": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FieldSource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "value": {
+          "anyOf": [
+            {
+              "description": "12-digit Kazakhstan BIN",
+              "pattern": "^\\d{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "title": "ExtractedField[Annotated[str, FieldInfo(annotation=NoneType, required=True, description='12-digit Kazakhstan BIN', metadata=[_PydanticGeneralMetadata(pattern='^\\\\d{12}$')])]]",
+      "type": "object"
+    },
+    "ExtractedField_Decimal_": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FieldSource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "title": "ExtractedField[Decimal]",
+      "type": "object"
+    },
+    "ExtractedField_PenaltyBase_": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FieldSource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PenaltyBase"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "ExtractedField[PenaltyBase]",
+      "type": "object"
+    },
+    "ExtractedField_date_": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FieldSource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "value": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "title": "ExtractedField[date]",
+      "type": "object"
+    },
+    "ExtractedField_str_": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FieldSource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "title": "ExtractedField[str]",
+      "type": "object"
+    },
+    "FieldSource": {
+      "additionalProperties": false,
+      "description": "Reference to the exact source document and fragment supporting a field.",
+      "properties": {
+        "document_id": {
+          "minLength": 1,
+          "title": "Document Id",
+          "type": "string"
+        },
+        "file_name": {
+          "minLength": 1,
+          "title": "File Name",
+          "type": "string"
+        },
+        "fragment": {
+          "minLength": 1,
+          "title": "Fragment",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        }
+      },
+      "required": [
+        "document_id",
+        "file_name",
+        "fragment"
+      ],
+      "title": "FieldSource",
+      "type": "object"
+    },
+    "PartiesBlock": {
+      "additionalProperties": false,
+      "description": "Creditor and debtor party records.",
+      "properties": {
+        "creditor": {
+          "$ref": "#/$defs/PartyInfo"
+        },
+        "debtor": {
+          "$ref": "#/$defs/PartyInfo"
+        }
+      },
+      "title": "PartiesBlock",
+      "type": "object"
+    },
+    "PartyInfo": {
+      "additionalProperties": false,
+      "description": "Legal entity details for creditor or debtor.",
+      "properties": {
+        "address": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        },
+        "authority": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        },
+        "bin": {
+          "$ref": "#/$defs/ExtractedField_Annotated_str__FieldInfo_annotation_NoneType__required_True__description__12-digit_Kazakhstan_BIN___metadata___PydanticGeneralMetadata_pattern_____d_12________"
+        },
+        "name": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        },
+        "signatory": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        }
+      },
+      "title": "PartyInfo",
+      "type": "object"
+    },
+    "PenaltyBase": {
+      "description": "Contractual calculation base for penalty accrual.",
+      "enum": [
+        "overdue_amount",
+        "contract_total",
+        "unpaid_installment",
+        "other"
+      ],
+      "title": "PenaltyBase",
+      "type": "string"
+    },
+    "PenaltyClause": {
+      "additionalProperties": false,
+      "description": "Extracted penalty clause parameters (formula execution happens in code).",
+      "properties": {
+        "base": {
+          "$ref": "#/$defs/ExtractedField_PenaltyBase_"
+        },
+        "cap_percent": {
+          "$ref": "#/$defs/ExtractedField_Decimal_"
+        },
+        "clause_reference": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        },
+        "rate_percent_per_day": {
+          "$ref": "#/$defs/ExtractedField_Decimal_"
+        }
+      },
+      "title": "PenaltyClause",
+      "type": "object"
+    },
+    "PrimaryDocument": {
+      "additionalProperties": false,
+      "description": "Primary fulfillment document (act, waybill, invoice).",
+      "properties": {
+        "amount_kzt": {
+          "$ref": "#/$defs/ExtractedField_Annotated_Decimal__FieldInfo_annotation_NoneType__required_True__metadata__00______PydanticGeneralMetadata_decimal_places_2_____"
+        },
+        "doc_date": {
+          "$ref": "#/$defs/ExtractedField_date_"
+        },
+        "doc_type": {
+          "$ref": "#/$defs/PrimaryDocumentType"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "number": {
+          "$ref": "#/$defs/ExtractedField_str_"
+        }
+      },
+      "required": [
+        "id",
+        "doc_type"
+      ],
+      "title": "PrimaryDocument",
+      "type": "object"
+    },
+    "PrimaryDocumentType": {
+      "description": "Supported primary accounting/delivery documents.",
+      "enum": [
+        "act",
+        "waybill",
+        "invoice"
+      ],
+      "title": "PrimaryDocumentType",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Single source-of-truth contract for a B2B debt recovery case.",
+  "properties": {
+    "calculation": {
+      "$ref": "#/$defs/CalculationBlock"
+    },
+    "contract": {
+      "$ref": "#/$defs/ContractBlock"
+    },
+    "correspondence": {
+      "items": {
+        "$ref": "#/$defs/DebtAcknowledgement"
+      },
+      "title": "Correspondence",
+      "type": "array"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "critic_notes": {
+      "items": {
+        "$ref": "#/$defs/CriticNote"
+      },
+      "title": "Critic Notes",
+      "type": "array"
+    },
+    "decision_history": {
+      "items": {
+        "$ref": "#/$defs/DecisionRecord"
+      },
+      "title": "Decision History",
+      "type": "array"
+    },
+    "escalation_notes": {
+      "items": {
+        "$ref": "#/$defs/EscalationNote"
+      },
+      "title": "Escalation Notes",
+      "type": "array"
+    },
+    "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+    },
+    "parties": {
+      "$ref": "#/$defs/PartiesBlock"
+    },
+    "primary_documents": {
+      "items": {
+        "$ref": "#/$defs/PrimaryDocument"
+      },
+      "title": "Primary Documents",
+      "type": "array"
+    },
+    "schema_version": {
+      "default": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/CaseStatus",
+      "default": "intake"
+    },
+    "updated_at": {
+      "format": "date-time",
+      "title": "Updated At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "created_at",
+    "updated_at"
+  ],
+  "title": "CaseCard",
+  "type": "object"
+}

@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lfai-worker"
+version = "0.1.0"
+description = "ARQ background worker scaffold for LFAI"
+requires-python = ">=3.12"
+dependencies = [
+  "arq>=0.26,<1",
+  "lfai-schema",
+  "pydantic-settings>=2.6,<3",
+]
+
+[tool.uv.sources]
+lfai-schema = { path = "../../packages/case-schema", editable = true }
+
+[tool.setuptools.packages.find]
+where = ["src"]

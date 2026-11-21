@@ -1,0 +1,36 @@
+{
+  "brand": {
+    "name": "B2B Өндіріп алу",
+    "subtitle": "Қазақстан кәсіпкерлері үшін сотқа дейінгі және сот арқылы берешек өндіру рәсімін сүйемелдеу жүйесі"
+  },
+  "header": {
+    "languageLabel": "Интерфейс тілі",
+    "themeToggleToDark": "Қараңғы режім",
+    "themeToggleToLight": "Жарық режім",
+    "navLandmark": "Көрсету баптаулары"
+  },
+  "phase0": {
+    "badge": "0-кезең · Жүйе қаңқасы",
+    "heading": "Контур мен келісімшарт күйі",
+    "description": "Заңгер тексерісі мен клиенттің келісімі арқылы есептеу, талап-арыз және құжат рәсімдеу рәсімін жүргіземіз. Ағымдағы кезеңде негізгі инфрақұрылымның дайындығы тексеріледі.",
+    "refreshAction": "Қосылымды тексеру",
+    "checking": "Тексерілуде...",
+    "schemaVersionLabel": "Іс карточкасының нұсқасы",
+    "overallStatusLabel": "Жүйе күйі",
+    "checkedAtLabel": "Тексеру уақыты",
+    "statusOk": "Жұмысқа дайын",
+    "statusDegraded": "Назар аудару қажет",
+    "statusError": "API-мен байланыс жоқ",
+    "dependencies": {
+      "api": "API сервері",
+      "postgres": "PostgreSQL + pgvector",
+      "redis": "Redis кезегі",
+      "s3": "S3 қоймасы (контур ішінде)"
+    },
+    "serviceUp": "Қолжетімді",
+    "serviceDown": "Қолжетімсіз",
+    "latencyMs": "{ms} мс",
+    "sampleAmountLabel": "Сома пішімінің үлгісі",
+    "sampleDateLabel": "Күн пішімінің үлгісі"
+  }
+}
