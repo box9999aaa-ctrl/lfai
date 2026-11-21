@@ -91,7 +91,7 @@ jobs:
           docker run -d --name minio -p 9000:9000 \
             -e MINIO_ROOT_USER=lfai_minio_dev \
             -e MINIO_ROOT_PASSWORD=lfai_minio_dev_secret \
-            minio/minio server /data
+            quay.io/minio/minio server /data
           for i in $(seq 1 30); do
             if curl -sf http://127.0.0.1:9000/minio/health/live; then exit 0; fi
             sleep 1
