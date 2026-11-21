@@ -28,37 +28,43 @@ services:
       timeout: 3s
       retries: 10
 
-  minio:
-    image: minio/minio:latest
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-lfai_minio_dev}
-      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY:-lfai_minio_dev_secret}
-      MINIO_KMS_SECRET_KEY: "lfai-dev-kms:OS0xMjM0NTY3ODkwMTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMg=="
-    ports:
-      - "9000:9000"
-      - "9001:9001"
-    volumes:
-      - minio_data:/data
-
-  minio-init:
-    image: minio/mc:latest
-    depends_on:
-      - minio
+  # S3-compatible object storage. MinIO no longer publishes public images, so dev uses
+  # SeaweedFS, which supports SSE-S3 (x-amz-server-side-encryption: AES256) like the
+  # production S3 will. Production storage must be a provider inside Kazakhstan.
+  s3:
+    image: chrislusf/seaweedfs:latest
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        printf '{"identities":[{"name":"lfai","credentials":[{"accessKey":"%s","secretKey":"%s"}],"actions":["Admin","Read","Write","List","Tagging"]}]}' "$$S3_ACCESS_KEY_ID" "$$S3_SECRET_ACCESS_KEY" > /tmp/s3.json
+        exec weed server -dir=/data -s3 -s3.port=9000 -s3.config=/tmp/s3.json
     environment:
       S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-lfai_minio_dev}
       S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-lfai_minio_dev_secret}
+      # Master key for SSE-S3 (64 hex chars). Dev-only default; never reuse outside local dev.
+      WEED_S3_SSE_KEK: ${S3_SSE_KEK:-0b297ac506112c8a39c733ec24d5a27e71f496673cc85643d2de809abcd51035}
+    ports:
+      - "9000:9000"
+    volumes:
+      - s3_data:/data
+
+  s3-init:
+    image: amazon/aws-cli:latest
+    depends_on:
+      - s3
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-lfai_minio_dev}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-lfai_minio_dev_secret}
+      AWS_DEFAULT_REGION: ${S3_REGION:-kz-almaty-dev}
       S3_BUCKET_NAME: ${S3_BUCKET_NAME:-lfai-cases-dev}
-    entrypoint: >
-      /bin/sh -c "
-      until mc alias set local http://minio:9000 \"$${S3_ACCESS_KEY_ID}\" \"$${S3_SECRET_ACCESS_KEY}\"; do
-        echo 'Waiting for MinIO...';
-        sleep 1;
-      done;
-      mc mb -p local/\"$${S3_BUCKET_NAME}\";
-      mc encrypt set sse-s3 local/\"$${S3_BUCKET_NAME}\" || true;
-      echo 'MinIO bucket initialized.';
-      "
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        S3="aws --endpoint-url http://s3:9000"
+        until $$S3 s3api list-buckets >/dev/null 2>&1; do echo 'Waiting for S3...'; sleep 2; done
+        $$S3 s3api head-bucket --bucket "$$S3_BUCKET_NAME" 2>/dev/null || $$S3 s3 mb "s3://$$S3_BUCKET_NAME"
+        $$S3 s3api put-bucket-encryption --bucket "$$S3_BUCKET_NAME" --server-side-encryption-configuration '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}' || echo 'WARNING: default bucket encryption was not applied'
+        echo 'S3 bucket initialized.'
 
   api:
     build:
@@ -68,7 +74,7 @@ services:
       DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://lfai:lfai_dev_password@postgres:5432/lfai}
       DATABASE_URL_SYNC: ${DATABASE_URL_SYNC:-postgresql+psycopg://lfai:lfai_dev_password@postgres:5432/lfai}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
-      S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-http://minio:9000}
+      S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-http://s3:9000}
       S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-lfai_minio_dev}
       S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-lfai_minio_dev_secret}
       S3_BUCKET_NAME: ${S3_BUCKET_NAME:-lfai-cases-dev}
@@ -82,7 +88,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-      minio-init:
+      s3-init:
         condition: service_completed_successfully
     healthcheck:
       test:
@@ -150,4 +156,4 @@ services:
 volumes:
   pg_data:
   redis_data:
-  minio_data:
+  s3_data:
