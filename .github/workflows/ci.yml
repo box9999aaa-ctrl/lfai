@@ -85,18 +85,17 @@ jobs:
           uv sync --project apps/api --dev
           pnpm install
           pnpm --filter @lfai/web exec playwright install chromium --with-deps
-      - name: Start MinIO
-        # GitHub service containers cannot pass a command, and MinIO needs "server /data".
+      - name: Start S3-compatible server
+        # MinIO no longer publishes public container images (Docker Hub and quay.io both
+        # refuse pulls), and GitHub service containers cannot pass a command. moto serves the
+        # S3 API on 5000; it is mapped to 9000 so the rest of the job is unchanged.
         run: |
-          docker run -d --name minio -p 9000:9000 \
-            -e MINIO_ROOT_USER=lfai_minio_dev \
-            -e MINIO_ROOT_PASSWORD=lfai_minio_dev_secret \
-            quay.io/minio/minio server /data
+          docker run -d --name s3 -p 9000:5000 motoserver/moto:latest
           for i in $(seq 1 30); do
-            if curl -sf http://127.0.0.1:9000/minio/health/live; then exit 0; fi
+            if curl -sf http://127.0.0.1:9000/moto-api/; then exit 0; fi
             sleep 1
           done
-          docker logs minio
+          docker logs s3
           exit 1
       - name: Initialize S3 bucket and run DB migrations
         env:

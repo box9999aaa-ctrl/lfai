@@ -29,7 +29,7 @@ services:
       retries: 10
 
   minio:
-    image: quay.io/minio/minio:latest
+    image: minio/minio:latest
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID:-lfai_minio_dev}
@@ -42,7 +42,7 @@ services:
       - minio_data:/data
 
   minio-init:
-    image: quay.io/minio/mc:latest
+    image: minio/mc:latest
     depends_on:
       - minio
     environment:
@@ -65,8 +65,6 @@ services:
       context: .
       dockerfile: apps/api/Dockerfile
     environment:
-      ENVIRONMENT: ${ENVIRONMENT:-development}
-      AUTH_SECRET: ${AUTH_SECRET:-dev-only-auth-secret-do-not-use-in-production-0000}
       DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://lfai:lfai_dev_password@postgres:5432/lfai}
       DATABASE_URL_SYNC: ${DATABASE_URL_SYNC:-postgresql+psycopg://lfai:lfai_dev_password@postgres:5432/lfai}
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
