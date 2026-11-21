@@ -4,6 +4,8 @@ line-length = 100
 src = [
   "packages/case-schema/src",
   "packages/case-schema/tests",
+  "packages/calculator/src",
+  "packages/calculator/tests",
   "apps/api/src",
   "apps/api/tests",
   "apps/worker/src",
@@ -12,8 +14,8 @@ src = [
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "W", "UP", "B", "SIM", "RUF"]
-# Intentional Russian/Kazakh Cyrillic strings in tests and schemas
-ignore = ["RUF001"]
+# Intentional Cyrillic text and math symbols (×, −, –) in strings, docstrings and comments
+ignore = ["RUF001", "RUF002", "RUF003"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -21,13 +23,14 @@ strict = true
 warn_return_any = true
 warn_unused_configs = true
 explicit_package_bases = true
-mypy_path = ["packages/case-schema/src", "apps/api/src", "apps/worker/src", "."]
+mypy_path = ["packages/case-schema/src", "packages/calculator/src", "apps/api/src", "apps/worker/src", "."]
 plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = [
   "packages/case-schema/tests",
+  "packages/calculator/tests",
   "apps/api/tests",
   "evals/golden_set",
 ]

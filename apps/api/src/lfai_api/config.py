@@ -59,6 +59,7 @@ class Settings(BaseSettings):
     auth_access_token_ttl_minutes: int = 30
     auth_refresh_token_ttl_days: int = 14
     auth_login_rate_limit_per_minute: int = 10
+    public_calc_rate_limit_per_minute: int = 30
 
     otel_service_name: str = "lfai-api"
 

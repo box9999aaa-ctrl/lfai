@@ -677,6 +677,7 @@ dependencies = [
     { name = "boto3" },
     { name = "email-validator" },
     { name = "fastapi" },
+    { name = "lfai-calc" },
     { name = "lfai-schema" },
     { name = "opentelemetry-api" },
     { name = "opentelemetry-sdk" },
@@ -709,6 +710,7 @@ requires-dist = [
     { name = "boto3", specifier = ">=1.35,<2" },
     { name = "email-validator", specifier = ">=2.2,<3" },
     { name = "fastapi", specifier = ">=0.115,<1" },
+    { name = "lfai-calc", editable = "../../packages/calculator" },
     { name = "lfai-schema", editable = "../../packages/case-schema" },
     { name = "opentelemetry-api", specifier = ">=1.28,<2" },
     { name = "opentelemetry-sdk", specifier = ">=1.28,<2" },
@@ -732,6 +734,11 @@ dev = [
     { name = "pytest-asyncio", specifier = ">=0.24" },
     { name = "ruff", specifier = ">=0.8" },
 ]
+
+[[package]]
+name = "lfai-calc"
+version = "0.1.0"
+source = { editable = "../../packages/calculator" }
 
 [[package]]
 name = "lfai-schema"

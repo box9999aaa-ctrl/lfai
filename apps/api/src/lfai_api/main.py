@@ -15,6 +15,7 @@ from lfai_api.auth import router as auth_router
 from lfai_api.config import Settings, get_settings
 from lfai_api.db import build_engine, build_session_factory
 from lfai_api.health import HealthResponse, run_all_health_checks
+from lfai_api.public import router as public_router
 from lfai_api.ratelimit import InMemoryRateLimiter, RateLimiter, RedisRateLimiter
 from lfai_api.telemetry import init_telemetry
 from lfai_schema import CASE_SCHEMA_VERSION, CaseCard
@@ -60,6 +61,7 @@ def create_app(
         allow_headers=["Authorization", "Content-Type", "Accept"],
     )
     app.include_router(auth_router)
+    app.include_router(public_router)
 
     @app.get("/api/v1/live")
     async def live() -> dict[str, str]:
