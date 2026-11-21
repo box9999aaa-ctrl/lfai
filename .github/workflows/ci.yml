@@ -85,14 +85,15 @@ jobs:
           uv sync --project apps/api --dev
           pnpm install
           pnpm --filter @lfai/web exec playwright install chromium --with-deps
-      - name: Start S3-compatible server
-        # MinIO no longer publishes public container images (Docker Hub and quay.io both
-        # refuse pulls), and GitHub service containers cannot pass a command. moto serves the
-        # S3 API on 5000; it is mapped to 9000 so the rest of the job is unchanged.
+      - name: Start S3-compatible server (SeaweedFS)
+        # Same server as docker-compose. MinIO no longer publishes public images, and GitHub
+        # service containers cannot pass a command, so it is started as a step.
         run: |
-          docker run -d --name s3 -p 9000:5000 motoserver/moto:latest
-          for i in $(seq 1 30); do
-            if curl -sf http://127.0.0.1:9000/moto-api/; then exit 0; fi
+          printf '{"identities":[{"name":"lfai","credentials":[{"accessKey":"lfai_minio_dev","secretKey":"lfai_minio_dev_secret"}],"actions":["Admin","Read","Write","List","Tagging"]}]}' > /tmp/s3.json
+          docker run -d --name s3 -p 9000:9000 -v /tmp/s3.json:/etc/s3.json \
+            chrislusf/seaweedfs:latest server -dir=/data -s3 -s3.port=9000 -s3.config=/etc/s3.json
+          for i in $(seq 1 60); do
+            if curl -s -o /dev/null http://127.0.0.1:9000/; then exit 0; fi
             sleep 1
           done
           docker logs s3
@@ -107,6 +108,18 @@ jobs:
         run: |
           uv run --project apps/api python -c "import boto3; s3=boto3.client('s3', endpoint_url='http://127.0.0.1:9000', aws_access_key_id='lfai_minio_dev', aws_secret_access_key='lfai_minio_dev_secret'); s3.create_bucket(Bucket='lfai-cases-dev')"
           cd apps/api && uv run alembic upgrade head
+      - name: S3 server-side encryption smoke test
+        run: |
+          uv run --project apps/api python - <<'PY'
+          import boto3
+          s3 = boto3.client("s3", endpoint_url="http://127.0.0.1:9000",
+                            aws_access_key_id="lfai_minio_dev", aws_secret_access_key="lfai_minio_dev_secret",
+                            region_name="kz-almaty-dev")
+          s3.put_object(Bucket="lfai-cases-dev", Key="smoke.txt", Body=b"lfai", ServerSideEncryption="AES256")
+          got = s3.get_object(Bucket="lfai-cases-dev", Key="smoke.txt")
+          assert got["Body"].read() == b"lfai"
+          print("SSE-S3 round trip ok, header:", got.get("ServerSideEncryption"))
+          PY
       - name: Build web app
         run: pnpm build
       - name: Run full-stack Playwright + axe-core e2e

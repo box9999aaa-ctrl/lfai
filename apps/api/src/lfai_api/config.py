@@ -47,7 +47,7 @@ class Settings(BaseSettings):
     database_url_sync: str = "postgresql+psycopg://lfai:lfai_dev_password@postgres:5432/lfai"
     redis_url: str = "redis://redis:6379/0"
 
-    s3_endpoint_url: str = "http://minio:9000"
+    s3_endpoint_url: str = "http://s3:9000"
     s3_access_key_id: str = "lfai_minio_dev"
     s3_secret_access_key: str = "lfai_minio_dev_secret"
     s3_bucket_name: str = "lfai-cases-dev"
