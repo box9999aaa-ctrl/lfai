@@ -59,6 +59,8 @@ def create_app(
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "Accept"],
+        # Lets the browser read how long to wait after a 429.
+        expose_headers=["Retry-After"],
     )
     app.include_router(auth_router)
     app.include_router(public_router)
