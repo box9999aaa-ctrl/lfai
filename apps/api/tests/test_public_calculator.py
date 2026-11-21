@@ -99,3 +99,20 @@ async def test_public_calculator_is_rate_limited() -> None:
         for _ in range(4)
     ]
     assert codes == [200, 200, 429, 429]
+
+
+@pytest.mark.asyncio
+async def test_retry_after_is_readable_by_the_browser() -> None:
+    """A cross-origin page can only read Retry-After if CORS exposes it."""
+    app = _app(limit=1)
+    async with (
+        AsyncClient(transport=ASGITransport(app=app), base_url="http://testserver") as client,  # type: ignore[arg-type]
+        app.router.lifespan_context(app),  # type: ignore[attr-defined]
+    ):
+        headers = {"Origin": "http://localhost:3000"}
+        payload = {"debt_amount": "100", "due_date": "2026-10-01"}
+        await client.post("/api/v1/public/calculate", json=payload, headers=headers)
+        limited = await client.post("/api/v1/public/calculate", json=payload, headers=headers)
+    assert limited.status_code == 429
+    assert limited.headers["retry-after"] == "60"
+    assert "retry-after" in limited.headers["access-control-expose-headers"].lower()
