@@ -12,6 +12,7 @@ RUN pnpm install --filter @lfai/web...
 
 FROM base AS builder
 WORKDIR /app
+COPY package.json pnpm-workspace.yaml ./
 ENV NEXT_STANDALONE=1
 ARG NEXT_PUBLIC_API_URL=http://localhost:8000
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
@@ -25,6 +26,10 @@ RUN pnpm --filter @lfai/web build
 FROM base AS runner
 WORKDIR /app
 ENV NODE_ENV=production
+# Docker sets HOSTNAME to the container id, and the Next server would listen only on that
+# address; the healthcheck and port mapping need it on every interface.
+ENV HOSTNAME=0.0.0.0 \
+    PORT=3000
 COPY --from=builder /app/apps/web/.next/standalone ./
 COPY --from=builder /app/apps/web/.next/static ./apps/web/.next/static
 COPY --from=builder /app/apps/web/public ./apps/web/public
