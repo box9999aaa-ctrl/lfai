@@ -3,6 +3,9 @@ RUN corepack enable
 
 FROM base AS deps
 WORKDIR /app
+# Slow or unstable connections: wait longer and retry before giving up.
+ENV npm_config_fetch_retries=8 \
+    npm_config_fetch_timeout=180000
 COPY package.json pnpm-workspace.yaml ./
 COPY packages/case-schema/package.json packages/case-schema/
 COPY packages/design-tokens/package.json packages/design-tokens/
