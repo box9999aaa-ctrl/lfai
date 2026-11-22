@@ -102,7 +102,23 @@ Write-Ok "Порты свободны."
 # 4. Собираем и запускаем стек.
 Write-Step "3/4  Запускаю систему"
 Write-Host "При первом запуске собираются образы, это занимает 5-15 минут. Дальше запуск быстрый."
-& docker compose up -d --build
+Write-Host "Образы собираются по очереди: так надёжнее на медленном интернете."
+foreach ($service in @("api", "worker", "web")) {
+    $built = $false
+    for ($attempt = 1; ($attempt -le 2) -and (-not $built); $attempt++) {
+        Write-Host ""
+        Write-Host "Собираю: $service (попытка $attempt из 2)" -ForegroundColor Cyan
+        & docker compose build $service
+        if ($LASTEXITCODE -eq 0) { $built = $true }
+    }
+    if (-not $built) {
+        Stop-WithError ("Не удалось собрать образ $service. Чаще всего причина в нестабильном интернете при скачивании пакетов.`n" +
+            "Запустите ярлык ещё раз: уже скачанное не загружается заново. Если повторится, пришлите текст ошибки выше.")
+    }
+}
+Write-Host ""
+Write-Host "Запускаю контейнеры"
+& docker compose up -d
 if ($LASTEXITCODE -ne 0) {
     Stop-WithError "Не удалось запустить систему. Причину смотрите выше. Подробности: docker compose logs"
 }
