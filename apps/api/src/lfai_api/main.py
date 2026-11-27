@@ -12,6 +12,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from lfai_api.auth import router as auth_router
+from lfai_api.cases import router as cases_router
 from lfai_api.config import Settings, get_settings
 from lfai_api.db import build_engine, build_session_factory
 from lfai_api.health import HealthResponse, run_all_health_checks
@@ -63,6 +64,7 @@ def create_app(
         expose_headers=["Retry-After"],
     )
     app.include_router(auth_router)
+    app.include_router(cases_router)
     app.include_router(public_router)
 
     @app.get("/api/v1/live")
