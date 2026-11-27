@@ -9,6 +9,7 @@ import {
 } from "@lfai/i18n";
 import { CheckCircle2, AlertTriangle, RefreshCw, XCircle } from "lucide-react";
 import * as React from "react";
+import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 
@@ -158,6 +159,22 @@ export function Phase0Shell({ initialHealth }: Phase0ShellProps) {
             </h1>
             <p className="text-[16px] text-[var(--text-secondary)]">
               {t.phase0.description}
+            </p>
+            <p className="flex flex-wrap gap-x-6 text-[14px] font-medium">
+              <Link
+                href="/login"
+                data-testid="home-login"
+                className="inline-flex min-h-[44px] items-center text-[var(--text-primary)] underline underline-offset-4"
+              >
+                {t.auth.loginLink}
+              </Link>
+              <Link
+                href="/calculator"
+                data-testid="home-calculator"
+                className="inline-flex min-h-[44px] items-center text-[var(--text-primary)] underline underline-offset-4"
+              >
+                {t.nav.calculator}
+              </Link>
             </p>
           </div>
 
