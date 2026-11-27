@@ -68,11 +68,13 @@ export function CalculatorResult({ locale, data, headingRef }: CalculatorResultP
         </p>
       </div>
 
-      <div className="rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--bg-subtle)] p-4">
-        <p className="text-[14px] font-medium text-[var(--text-secondary)]">{t.claimTotal}</p>
+      <div className="double-frame bg-[var(--bg-surface)] px-4 py-5 text-center">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--brass-text)]">
+          {t.claimTotal}
+        </p>
         <p
           data-testid="result-claim-total"
-          className="mt-1 text-[28px] font-semibold text-[var(--text-primary)] tabular-nums sm:text-[36px]"
+          className="font-display mt-2 text-[28px] font-bold leading-[1.2] text-[var(--brass-text)] tabular-nums sm:text-[36px]"
         >
           {formatTenge(result.claim_amount)}
         </p>

@@ -1,53 +1,71 @@
-/* LFAI Design Tokens — Light & Dark themes via CSS variables (AGENTS.md §9) */
+/* LFAI Design Tokens — «тихая роскошь», светлая и тёмная темы через CSS-переменные (AGENTS.md §9).
+   Правило: латунь (--brass) — декор (линии, рамки, монограмма). Текст латунью — только --brass-text.
+   Контраст пар проверяет scripts/check-contrast.mjs (lint пакета, CI). */
 
 :root {
   color-scheme: light;
 
-  /* 10-step neutral gray scale */
-  --neutral-50: #fafaf8;
-  --neutral-100: #f3f2ee;
-  --neutral-200: #e5e3dc;
-  --neutral-300: #d1cec4;
-  --neutral-400: #9f9c92;
-  --neutral-500: #726f66;
-  --neutral-600: #55534c;
-  --neutral-700: #3d3b36;
-  --neutral-800: #262522;
-  --neutral-900: #161513;
+  /* Тёплая нейтральная шкала (бумага цвета слоновой кости) */
+  --neutral-50: #fbf8f1;
+  --neutral-100: #f7f3ea;
+  --neutral-200: #ede8df;
+  --neutral-300: #d9d2c3;
+  --neutral-400: #b9b09c;
+  --neutral-500: #5b5f6b;
+  --neutral-600: #4a4f5c;
+  --neutral-700: #343a4a;
+  --neutral-800: #1f2a44;
+  --neutral-900: #14213d;
 
-  /* Surfaces & text (slightly warm page background, pure white cards) */
-  --bg-page: #f7f6f2;
-  --bg-surface: #ffffff;
-  --bg-subtle: var(--neutral-100);
-  --border-default: var(--neutral-200);
-  --border-strong: var(--neutral-300);
+  /* Поверхности и текст */
+  --bg-page: #f7f3ea;
+  --bg-surface: #fffdf8;
+  --bg-subtle: #ede8df;
+  --border-default: #d9d2c3;
+  --border-strong: #b9b09c;
 
-  --text-primary: var(--neutral-900);
-  --text-secondary: var(--neutral-600);
-  --text-muted: var(--neutral-500);
+  --text-primary: #14213d;
+  --text-secondary: #4a4f5c;
+  --text-muted: #5b5f6b;
 
-  /* Single primary accent (deep blue) */
-  --accent: #1e3a8a;
-  --accent-hover: #172554;
-  --accent-soft: #eff6ff;
-  --accent-text: #1e3a8a;
-  --accent-foreground: #ffffff;
+  /* Единственный акцент действия — чернильно-синий */
+  --accent: #14213d;
+  --accent-hover: #0b1530;
+  --accent-soft: #e4e1d8;
+  --accent-text: #14213d;
+  --accent-foreground: #f7f3ea;
 
-  /* Muted semantic statuses (only where real status exists) */
-  --status-success-bg: #ecfdf5;
-  --status-success-border: #a7f3d0;
-  --status-success-text: #065f46;
+  /* Латунь: декор. Текстом — только --brass-text */
+  --brass: #b08d57;
+  --brass-soft: rgba(176, 141, 87, 0.35);
+  --brass-text: #7a5b2b;
 
-  --status-warning-bg: #fffbeb;
-  --status-warning-border: #fde68a;
-  --status-warning-text: #92400e;
+  /* Шапка (тёмная полоса в обеих темах) */
+  --header-bg: #14213d;
+  --header-text: #f1ede0;
+  --header-border: rgba(176, 141, 87, 0.3);
+  --guilloche-line: #f1ede0;
+  --guilloche-opacity: 0.04;
 
-  --status-danger-bg: #fef2f2;
-  --status-danger-border: #fecaca;
-  --status-danger-text: #991b1b;
+  /* Фоновый слой с изречениями: 5–8 % от фона (декор, aria-hidden) */
+  --backdrop-ink: rgba(20, 33, 61, 0.07);
 
-  /* Typography scale: 12 / 14 / 16 / 20 / 28 / 36 */
+  /* Приглушённые статусы (только там, где есть реальный статус) */
+  --status-success-bg: #d8f3dc;
+  --status-success-border: #95d5b2;
+  --status-success-text: #1f5a40;
+
+  --status-warning-bg: #fff3cd;
+  --status-warning-border: #e8d28a;
+  --status-warning-text: #6b5120;
+
+  --status-danger-bg: #fcdcdc;
+  --status-danger-border: #e8aaaa;
+  --status-danger-text: #8b1a1a;
+
+  /* Типографика: 12 / 14 / 16 / 20 / 28 / 36. Inter — интерфейс, Source Serif 4 — заголовки, суммы, изречения */
   --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Source Serif 4 Variable", "Source Serif 4", "Georgia", "Times New Roman", serif;
   --text-xs: 0.75rem;    /* 12px */
   --text-sm: 0.875rem;   /* 14px */
   --text-base: 1rem;     /* 16px */
@@ -58,7 +76,7 @@
   --leading-body: 1.5;
   --leading-heading: 1.2;
 
-  /* Grid & spacing (8px base, 4px fine) */
+  /* Сетка и отступы (шаг 8, мелкий 4) */
   --space-1: 0.25rem;    /* 4px */
   --space-2: 0.5rem;     /* 8px */
   --space-3: 0.75rem;    /* 12px */
@@ -68,57 +86,71 @@
   --space-12: 3rem;      /* 48px */
   --content-max-width: 720px;
 
-  /* Radii: 8px controls, 12px cards, full chips */
+  /* Радиусы: 8 поля и кнопки, 12 карточки, полный чипы */
   --radius-control: 8px;
   --radius-card: 12px;
   --radius-chip: 9999px;
 
-  /* Single soft elevation shadow */
-  --shadow-raised: 0 1px 2px rgba(22, 21, 19, 0.06);
+  /* Одна мягкая нейтральная тень */
+  --shadow-raised: 0 2px 8px rgba(20, 33, 61, 0.07);
 
-  /* Motion: 150-200ms ease-out */
+  /* Движение 150–200 мс */
   --duration-fast: 150ms;
   --duration-normal: 200ms;
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
 
-  /* Accessibility focus ring */
-  --focus-ring-color: #1e3a8a;
+  /* Видимый фокус */
+  --focus-ring-color: #14213d;
+  --focus-ring-on-dark: #f1ede0;
 }
 
 [data-theme="dark"],
 .dark {
   color-scheme: dark;
 
-  --bg-page: #111110;
-  --bg-surface: #1a1a18;
-  --bg-subtle: #242421;
-  --border-default: #30302c;
-  --border-strong: #46453f;
+  --bg-page: #0b1220;
+  --bg-surface: #111b2e;
+  --bg-subtle: #162239;
+  --border-default: #24324a;
+  --border-strong: #3a4c6e;
 
-  --text-primary: #f5f5f4;
-  --text-secondary: #c7c6bf;
-  --text-muted: #9e9d95;
+  --text-primary: #f1ece0;
+  --text-secondary: #9aa5b4;
+  --text-muted: #8b96a8;
 
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --accent-soft: #172554;
-  --accent-text: #93c5fd;
-  --accent-foreground: #ffffff;
+  --accent: #3b5ca8;
+  --accent-hover: #2f4e94;
+  --accent-soft: #1a2a4a;
+  --accent-text: #a9bee8;
+  --accent-foreground: #f1ece0;
 
-  --status-success-bg: #0d261d;
-  --status-success-border: #1a4d3a;
-  --status-success-text: #6ee7b7;
+  --brass: #c9a66b;
+  --brass-soft: rgba(201, 166, 107, 0.35);
+  --brass-text: #c9a66b;
 
-  --status-warning-bg: #291f0b;
-  --status-warning-border: #5c4312;
-  --status-warning-text: #fcd34d;
+  --header-bg: #111b2e;
+  --header-text: #f1ece0;
+  --header-border: rgba(201, 166, 107, 0.3);
+  --guilloche-line: #f1ece0;
+  --guilloche-opacity: 0.05;
 
-  --status-danger-bg: #2b1212;
-  --status-danger-border: #5e2121;
-  --status-danger-text: #fca5a5;
+  --backdrop-ink: rgba(241, 236, 224, 0.08);
 
-  --shadow-raised: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --focus-ring-color: #93c5fd;
+  --status-success-bg: #1a3d2a;
+  --status-success-border: #2c6b49;
+  --status-success-text: #7bd3a0;
+
+  --status-warning-bg: #3a2d0a;
+  --status-warning-border: #6b5418;
+  --status-warning-text: #e0b95a;
+
+  --status-danger-bg: #3a1a1e;
+  --status-danger-border: #6b2f37;
+  --status-danger-text: #f09aa8;
+
+  --shadow-raised: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --focus-ring-color: #a9bee8;
+  --focus-ring-on-dark: #f1ece0;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -2,6 +2,8 @@
 
 import { getMessages, type Locale } from "@lfai/i18n";
 import { Moon, Sun } from "lucide-react";
+import { Guilloche } from "@/components/brand/guilloche";
+import { Monogram } from "@/components/brand/monogram";
 import { Button } from "@/components/ui/button";
 import type { Theme } from "@/lib/use-preferences";
 
@@ -21,17 +23,21 @@ export function SiteHeader({ locale, onLocaleChange, theme, onThemeChange }: Sit
   const t = getMessages(locale);
 
   return (
-    <header className="border-b border-[var(--border-default)] bg-[var(--bg-surface)]">
-      <div className="mx-auto flex w-full max-w-[720px] items-center justify-between gap-4 px-4 py-4 sm:px-6">
-        <p className="min-w-0 truncate text-[16px] font-semibold text-[var(--text-primary)]">
-          {t.brand.name}
-        </p>
+    <header className="on-dark relative overflow-hidden border-b border-[var(--header-border)] bg-[var(--header-bg)] text-[var(--header-text)]">
+      <Guilloche />
+      <div className="relative mx-auto flex w-full max-w-[720px] items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div className="flex min-w-0 items-center gap-3">
+          <Monogram letters={t.brand.monogram} />
+          <p className="font-display min-w-0 truncate text-[16px] font-semibold tracking-[0.02em]">
+            {t.brand.name}
+          </p>
+        </div>
 
         <nav aria-label={t.header.navLandmark} className="flex shrink-0 items-center gap-2">
           <div
             role="group"
             aria-label={t.header.languageLabel}
-            className="inline-flex rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--bg-subtle)] p-0.5"
+            className="inline-flex rounded-[var(--radius-control)] border border-[var(--header-border)] p-0.5"
           >
             {LOCALES.map((item) => (
               <button
@@ -42,8 +48,8 @@ export function SiteHeader({ locale, onLocaleChange, theme, onThemeChange }: Sit
                 onClick={() => onLocaleChange(item.value)}
                 className={`min-h-[36px] min-w-[44px] cursor-pointer rounded-[6px] px-2.5 py-1 text-[14px] font-medium transition-[background-color,color] duration-[var(--duration-fast)] ease-[var(--ease-out)] ${
                   locale === item.value
-                    ? "border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
-                    : "border border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    ? "border border-transparent bg-[var(--header-text)] text-[var(--header-bg)]"
+                    : "border border-transparent text-[var(--header-text)] hover:bg-[rgba(241,237,224,0.1)]"
                 }`}
               >
                 {item.label}
@@ -53,7 +59,7 @@ export function SiteHeader({ locale, onLocaleChange, theme, onThemeChange }: Sit
 
           <Button
             type="button"
-            variant="secondary"
+            variant="header"
             data-testid="theme-toggle"
             aria-label={
               theme === "light" ? t.header.themeToggleToDark : t.header.themeToggleToLight

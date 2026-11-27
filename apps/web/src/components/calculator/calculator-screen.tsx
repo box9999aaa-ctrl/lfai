@@ -3,6 +3,7 @@
 import { getMessages } from "@lfai/i18n";
 import { AlertTriangle } from "lucide-react";
 import * as React from "react";
+import { LatinBackdrop } from "@/components/backdrop/latin-backdrop";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -127,12 +128,14 @@ export function CalculatorScreen() {
       />
 
       <main className="mx-auto w-full max-w-[720px] flex-1 space-y-6 px-4 py-8 sm:px-6">
-        <div className="space-y-3">
-          <h1 className="text-[28px] font-semibold text-[var(--text-primary)] sm:text-[36px]">
-            {c.title}
-          </h1>
-          <p className="text-[16px] text-[var(--text-secondary)]">{c.intro}</p>
-        </div>
+        <LatinBackdrop locale={locale}>
+          <div className="space-y-3">
+            <h1 className="text-[28px] font-semibold text-[var(--text-primary)] sm:text-[36px]">
+              {c.title}
+            </h1>
+            <p className="text-[16px] text-[var(--text-secondary)]">{c.intro}</p>
+          </div>
+        </LatinBackdrop>
 
         <form
           noValidate
@@ -141,7 +144,10 @@ export function CalculatorScreen() {
           data-testid="calc-form"
           className="space-y-5 rounded-[var(--radius-card)] border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-raised)] sm:p-6"
         >
-          <h2 id="calc-form-heading" className="text-[20px] font-semibold text-[var(--text-primary)]">
+          <h2
+            id="calc-form-heading"
+            className="border-b border-[var(--brass-soft)] pb-2 text-[20px] font-semibold text-[var(--text-primary)]"
+          >
             {c.formHeading}
           </h2>
 
@@ -272,6 +278,15 @@ export function CalculatorScreen() {
           <CalculatorResult locale={locale} data={response} headingRef={resultHeadingRef} />
         ) : null}
       </main>
+
+      <footer className="mx-auto w-full max-w-[720px] px-4 pb-10 pt-2 sm:px-6">
+        <p
+          data-testid="principle"
+          className="font-display border-t border-[var(--brass-soft)] pt-4 text-center text-[16px] italic text-[var(--brass-text)]"
+        >
+          {t.brand.principle}
+        </p>
+      </footer>
     </div>
   );
 }

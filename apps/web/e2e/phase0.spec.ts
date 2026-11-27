@@ -60,10 +60,10 @@ test.describe("Phase 0 End-to-End Scaffold", () => {
     // 5. Switch to Dark Theme, wait for CSS transition completion, verify colors & axe-core AA
     await page.getByTestId("theme-toggle").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(17, 17, 16)");
+    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(11, 18, 32)");
     await expect(page.getByTestId("lang-kk")).toHaveCSS(
       "background-color",
-      "rgb(26, 26, 24)",
+      "rgb(241, 236, 224)",
     );
 
     if (screenshotDir) {

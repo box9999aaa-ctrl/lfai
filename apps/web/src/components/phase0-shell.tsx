@@ -7,8 +7,9 @@ import {
   getMessages,
   type Locale,
 } from "@lfai/i18n";
-import { CheckCircle2, AlertTriangle, Moon, RefreshCw, Sun, XCircle } from "lucide-react";
+import { CheckCircle2, AlertTriangle, RefreshCw, XCircle } from "lucide-react";
 import * as React from "react";
+import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 
 export interface DependencyCheck {
@@ -139,70 +140,12 @@ export function Phase0Shell({ initialHealth }: Phase0ShellProps) {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="border-b border-[var(--border-default)] bg-[var(--bg-surface)]">
-        <div className="mx-auto flex w-full max-w-[720px] items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <div className="min-w-0">
-            <p className="text-[16px] font-semibold text-[var(--text-primary)] truncate">
-              {t.brand.name}
-            </p>
-          </div>
-
-          <nav
-            aria-label={t.header.navLandmark}
-            className="flex items-center gap-2 shrink-0"
-          >
-            <div
-              role="group"
-              aria-label={t.header.languageLabel}
-              className="inline-flex rounded-[var(--radius-control)] border border-[var(--border-default)] bg-[var(--bg-subtle)] p-0.5"
-            >
-              <button
-                type="button"
-                data-testid="lang-ru"
-                aria-pressed={locale === "ru"}
-                onClick={() => setLocale("ru")}
-                className={`rounded-[6px] px-2.5 py-1 text-[14px] font-medium transition-[background-color,color] duration-[var(--duration-fast)] ease-[var(--ease-out)] cursor-pointer ${
-                  locale === "ru"
-                    ? "bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-default)]"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent"
-                }`}
-              >
-                RU
-              </button>
-              <button
-                type="button"
-                data-testid="lang-kk"
-                aria-pressed={locale === "kk"}
-                onClick={() => setLocale("kk")}
-                className={`rounded-[6px] px-2.5 py-1 text-[14px] font-medium transition-[background-color,color] duration-[var(--duration-fast)] ease-[var(--ease-out)] cursor-pointer ${
-                  locale === "kk"
-                    ? "bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-default)]"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent"
-                }`}
-              >
-                KZ
-              </button>
-            </div>
-
-            <Button
-              type="button"
-              variant="secondary"
-              data-testid="theme-toggle"
-              aria-label={
-                theme === "light" ? t.header.themeToggleToDark : t.header.themeToggleToLight
-              }
-              onClick={() => setTheme((prev) => (prev === "light" ? "dark" : "light"))}
-              className="px-2.5 py-2"
-            >
-              {theme === "light" ? (
-                <Moon size={20} aria-hidden="true" />
-              ) : (
-                <Sun size={20} aria-hidden="true" />
-              )}
-            </Button>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader
+        locale={locale}
+        onLocaleChange={setLocale}
+        theme={theme}
+        onThemeChange={setTheme}
+      />
 
       <main className="mx-auto w-full max-w-[720px] flex-1 px-4 py-8 sm:px-6">
         <div className="space-y-6">
