@@ -8,7 +8,7 @@
     ".": "./index.ts"
   },
   "scripts": {
-    "lint": "echo \"design-tokens lint ok\"",
+    "lint": "node scripts/check-contrast.mjs",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

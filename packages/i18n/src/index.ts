@@ -1,6 +1,8 @@
 import kkMessages from "../messages/kk.json" with { type: "json" };
 import ruMessages from "../messages/ru.json" with { type: "json" };
 
+export { MAXIMS, type MaximId } from "./maxims";
+
 export type Locale = "ru" | "kk";
 export type Messages = typeof ruMessages;
 

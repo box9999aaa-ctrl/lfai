@@ -105,7 +105,7 @@ test.describe("Public calculator", () => {
     await page.getByTestId("theme-toggle").click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     // Wait for the colour transition to finish so the screenshot and the contrast check are stable.
-    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(17, 17, 16)");
+    await expect(page.locator("body")).toHaveCSS("background-color", "rgb(11, 18, 32)");
     await shot("result-dark-kk");
     const darkAxe = await new AxeBuilder({ page }).analyze();
     expect(darkAxe.violations).toEqual([]);
